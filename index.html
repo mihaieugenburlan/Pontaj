@@ -16,7 +16,8 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#20212
 #filtre label{font-weight:bold;font-size:13px}
 #filtre select{font-size:15px;padding:5px 4px;border:1px solid #9aa0a6;border-radius:5px;background:#fff;max-width:200px}
 #stare{padding:4px 10px;font-size:12px;color:#5f6368;min-height:20px}
-#cutie{overflow:auto;border-top:1px solid #bbb;position:relative;width:100%;max-width:100vw;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#cutie{overflow:auto;border-top:1px solid #bbb;position:relative;width:100%;max-width:100vw;-webkit-overflow-scrolling:touch}
+#cutie.tel{overscroll-behavior:contain}
 table{border-collapse:separate;border-spacing:0;font-size:13px}
 #tab{--k:1}
 #tab th,#tab td{font-size:calc(13px*var(--k))}
@@ -86,7 +87,7 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 <iframe id="fr"></iframe></div>
 <script>
 // Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
-var PAGINA_VER = '2026-12-15.8';
+var PAGINA_VER = '2026-12-15.9';
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
 var API = 'https://script.google.com/macros/s/' + APP + '/exec';
@@ -163,7 +164,7 @@ function deseneaza() {
 
   if (MOD === 'sapt') { deseneazaSapt(nz, luna); return; }
   $('nav').style.display = 'none';
-  $('cutie').className = ''; $('tab').className = '';
+  $('cutie').classList.remove('sapt'); $('tab').className = '';
 
   var we = [];
   var r1 = '<tr class="r1"><th class="c1"></th><th class="c2"></th><th class="c3"></th>';
@@ -237,7 +238,7 @@ function deseneazaSapt(nz, luna) {
   $('navt').textContent = zile[0] + (zile.length > 1 ? '–' + zile[zile.length - 1] : '') + ' ' + LUNI[LU - 1].toLowerCase();
   $('btInapoi').disabled = SAPT === 0; $('btInainte').disabled = SAPT === W.length - 1;
   $('btInapoi').style.opacity = SAPT === 0 ? .35 : 1; $('btInainte').style.opacity = SAPT === W.length - 1 ? .35 : 1;
-  $('cutie').className = 'sapt'; $('tab').className = 'sapt';
+  $('cutie').classList.add('sapt'); $('tab').className = 'sapt';
   $('cutie').style.maxHeight = 'none';
 
   var h = '<thead><tr><th class="cm">Muncitor</th>';
@@ -412,6 +413,8 @@ function potrivesteEcran() {
   $('ecran').textContent = '· ecran ' + window.innerWidth + ' px';
   if (MOD !== 'sapt') inaltime();
 }
+// Pe laptop rotița trece de la tabel la pagină când tabelul ajunge la capăt; pe telefon nu.
+if (esteTelefon()) $('cutie').classList.add('tel');
 window.addEventListener('resize', potrivesteEcran);
 window.addEventListener('orientationchange', function () { setTimeout(potrivesteEcran, 300); });
 potrivesteEcran();
