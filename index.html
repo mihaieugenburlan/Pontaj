@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><base target="_blank">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Ore suplimentare</title>
+<style>
+*{box-sizing:border-box}
+html,body{overflow-x:hidden;max-width:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#202124;background:#fff;touch-action:pan-x pan-y}
+#sus{padding:8px 10px;background:#1f4e78;color:#fff}
+#sus h1{font-size:16px;margin:0 0 8px;font-weight:bold}
+.butoane{display:flex;gap:8px;flex-wrap:wrap}
+.bt{border:0;border-radius:6px;padding:8px 10px;font-size:14px;font-weight:bold;cursor:pointer}
+.bt.nou{background:#fff;color:#1f4e78}
+.bt.act{background:#d9ead3;color:#1e4620}
+#filtre{display:flex;flex-wrap:wrap;gap:6px 10px;padding:8px 10px;background:#eef3f8;align-items:center}
+#filtre label{font-weight:bold;font-size:13px}
+#filtre select{font-size:15px;padding:5px 4px;border:1px solid #9aa0a6;border-radius:5px;background:#fff;max-width:200px}
+#stare{padding:4px 10px;font-size:12px;color:#5f6368;min-height:20px}
+#cutie{overflow:auto;border-top:1px solid #bbb;position:relative;width:100%;max-width:100vw;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+table{border-collapse:separate;border-spacing:0;font-size:13px}
+#tab{--k:1}
+#tab th,#tab td{font-size:calc(13px*var(--k))}
+th,td{border-right:1px solid #e0e0e0;border-bottom:1px solid #e0e0e0;padding:0 4px;height:calc(30px*var(--k));text-align:center;white-space:nowrap;background:#fff}
+thead th{position:sticky;background:#1f4e78;color:#fff;z-index:2;font-weight:bold}
+thead tr.r1 th{top:0;height:calc(22px*var(--k))}
+#tab thead tr.r1 th{font-size:calc(11px*var(--k))}
+thead tr.r2 th{top:calc(22px*var(--k));height:calc(28px*var(--k))}
+th.zi{text-decoration:underline;cursor:pointer}
+.c1{position:sticky;left:0;z-index:1;width:calc(108px*var(--k));min-width:calc(108px*var(--k));max-width:calc(108px*var(--k));text-align:left;overflow:hidden;text-overflow:ellipsis}
+.c2{position:sticky;left:calc(108px*var(--k));z-index:1;width:calc(92px*var(--k));min-width:calc(92px*var(--k));max-width:calc(92px*var(--k));text-align:left;overflow:hidden;text-overflow:ellipsis;border-right:2px solid #8a8f96}
+#tab td.c2{font-size:calc(12px*var(--k))}
+thead th.c1,thead th.c2{z-index:4}
+thead th.c3{color:#fff}
+.c3{min-width:calc(110px*var(--k));max-width:calc(170px*var(--k));text-align:left;overflow:hidden;text-overflow:ellipsis;color:#444}
+#tab td.c3{font-size:calc(12px*var(--k))}
+td.z,th.z{min-width:calc(30px*var(--k));width:calc(30px*var(--k))}
+td.we{background:#eeeeee}
+td.o{color:#1155cc;text-decoration:underline;font-weight:bold;cursor:pointer}
+tr.tot td{background:#d9e2f3;font-weight:bold}
+td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
+.bt.zoom{background:#fff;color:#1f4e78;min-width:38px;padding:8px 6px}
+#gol{padding:20px 12px;font-size:15px;color:#5f6368}
+#nav{display:none;align-items:center;justify-content:space-between;gap:6px;padding:6px 10px;background:#fff}
+#nav b{font-size:15px;color:#1f4e78;text-align:center;flex:1}
+.bt.sag{background:#1f4e78;color:#fff;min-width:48px;font-size:18px;padding:6px 10px}
+#cutie.sapt{overflow:visible;max-height:none!important}
+#tab.sapt{width:100%;table-layout:fixed}
+#tab.sapt th,#tab.sapt td{white-space:normal;padding:2px 1px;height:auto}
+#tab.sapt thead th{top:0;padding:4px 0;line-height:1.25}
+#tab.sapt .cm{width:36%;text-align:left;padding:4px 5px}
+#tab.sapt .cm .n{display:block;font-weight:bold;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tab.sapt .cm .l{display:block;font-size:calc(11px*var(--k));color:#666;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tab.sapt th.z,#tab.sapt td.z{width:auto;min-width:0}
+#tab.sapt .tt{width:12%;min-width:0}
+#tab.sapt tr.grup td{background:#eef3f8;color:#1f4e78;font-weight:bold;text-align:left;padding:6px 5px}
+#tab.sapt tbody td{height:calc(40px*var(--k))}
+#lista{padding:10px}
+#lista h2{font-size:15px;margin:6px 0 8px;color:#1f4e78}
+.pt{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #e6e6e6}
+.pt .d{font-size:13px}
+.pt .d b{display:block}
+.bt.cor{background:#1f4e78;color:#fff;padding:7px 10px;font-size:13px;white-space:nowrap}
+#fer{position:fixed;top:0;left:0;right:0;bottom:0;background:#fff;z-index:20;display:none;flex-direction:column}
+#fer .bara{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 10px;background:#1f4e78;color:#fff}
+#fer .bara span{font-weight:bold;font-size:14px}
+#fer .bara a{color:#fff;font-size:12px}
+#fr{flex:1;border:0;width:100%}
+#ver{padding:10px;font-size:11px;color:#9aa0a6}
+</style></head>
+<body>
+<div id="sus"><h1 id="titlu">Ore suplimentare</h1>
+<div class="butoane"><button class="bt nou" id="btNou">➕ Pontaj nou</button><button class="bt act" id="btAct">🔄 Actualizare</button><button class="bt zoom" id="btMic">A−</button><button class="bt zoom" id="btMare">A+</button></div></div>
+<div id="filtre">
+<label>An <select id="fAn"></select></label>
+<label>Luna <select id="fLuna"></select></label>
+<label>Șantier <select id="fS"></select></label>
+<label>Afișare <select id="fMod"><option value="sapt">Săptămână</option><option value="luna">Lună</option></select></label>
+</div>
+<div id="stare">Se încarcă…</div>
+<div id="nav"><button class="bt sag" id="btInapoi">◀</button><b id="navt"></b><button class="bt sag" id="btInainte">▶</button></div>
+<div id="cutie"><table id="tab"></table><div id="gol" style="display:none">Nu ai ore suplimentare în luna aleasă.</div></div>
+<div id="lista"></div>
+<div id="ver"><span id="versiune"></span> <span id="ecran"></span></div>
+<div id="fer"><div class="bara"><span id="fert">Pontaj</span>
+<span><a id="ferlink" href="#" target="_blank">deschide separat</a> &nbsp; <button class="bt act" id="btInchide">✕ Închide</button></span></div>
+<iframe id="fr"></iframe></div>
+<script>
+// Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
+var PAGINA_VER = '2026-12-15.8';
+var Q = new URLSearchParams(location.search);
+var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
+var API = 'https://script.google.com/macros/s/' + APP + '/exec';
+var D = null, RANDURI = [], AN = 0, LU = 0;
+var LUNI = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','August','Septembrie','Octombrie','Noiembrie','Decembrie'];
+var ZS = ['D','L','Ma','Mi','J','V','S'];
+var sel = null;
+try { sel = JSON.parse(localStorage.getItem('pontaj_filtre_' + TOKEN) || 'null'); } catch (e) {}
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function enc(s) { return encodeURIComponent(s); }
+function nr(x) { return String(Math.round(x * 100) / 100).replace('.', ','); }
+function doi(n) { return (n < 10 ? '0' : '') + n; }
+function ora() { var d = new Date(); return doi(d.getHours()) + ':' + doi(d.getMinutes()); }
+function stare(t) { $('stare').textContent = t; }
+function cmp(a, b) { return String(a).localeCompare(String(b), 'ro', { numeric: true }); }
+
+function incarca(msg) {
+  stare(msg || 'Se încarcă…');
+  if (!TOKEN || !APP) { stare('Link incomplet. Cere linkul din nou.'); return; }
+  fetch(API + '?api=1&t=' + encodeURIComponent(TOKEN) + '&_=' + Date.now())
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.eroare) { stare('Eroare: ' + d.eroare); return; }
+      D = d;
+      $('titlu').textContent = 'Ore suplimentare – ' + d.sef;
+      document.title = 'Ore suplimentare – ' + d.sef;
+      $('versiune').textContent = 'Versiune pagină ' + PAGINA_VER + ' · script ' + (d.ver || '?');
+      filtre(); deseneaza(); stare('Actualizat la ' + ora());
+    })
+    .catch(function (er) { stare('Nu se pot încărca datele (' + er.message + '). Verifică internetul și apasă Actualizare.'); });
+}
+
+function filtre() {
+  var azi = D.azi, an0 = +azi.slice(0, 4), lu0 = +azi.slice(5, 7);
+  if (!sel) sel = { an: an0, luna: lu0, s: 'Toate' };
+  var ani = [an0];
+  D.pont.forEach(function (p) { var a = +p.d.slice(0, 4); if (ani.indexOf(a) < 0) ani.push(a); });
+  if (ani.indexOf(+sel.an) < 0) ani.push(+sel.an);
+  ani.sort();
+  $('fAn').innerHTML = ani.map(function (a) { return '<option' + (a == sel.an ? ' selected' : '') + '>' + a + '</option>'; }).join('');
+  $('fLuna').innerHTML = LUNI.map(function (n, i) { return '<option value="' + (i + 1) + '"' + (i + 1 == sel.luna ? ' selected' : '') + '>' + n + '</option>'; }).join('');
+  var s = ['Toate'].concat(D.sant);
+  if (s.indexOf(sel.s) < 0) sel.s = 'Toate';
+  $('fS').innerHTML = s.map(function (x) { return '<option' + (x === sel.s ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('');
+}
+
+function schimbaFiltre() {
+  sel = { an: +$('fAn').value, luna: +$('fLuna').value, s: $('fS').value };
+  try { localStorage.setItem('pontaj_filtre_' + TOKEN, JSON.stringify(sel)); } catch (e) {}
+  deseneaza();
+}
+
+function deseneaza() {
+  AN = +sel.an; LU = +sel.luna;
+  var nz = new Date(AN, LU, 0).getDate();
+  var pref = AN + '-' + doi(LU) + '-';
+  var luna = D.pont.filter(function (p) { return p.d.indexOf(pref) === 0 && (sel.s === 'Toate' || p.s === sel.s); });
+  var h = {};
+  RANDURI = [];
+  luna.forEach(function (p) {
+    var z = +p.d.slice(8, 10);
+    p.m.forEach(function (m) {
+      var k = p.s + '|' + m;
+      if (!h[k]) { h[k] = { s: p.s, m: m, l: [], z: {}, lz: {} }; RANDURI.push(h[k]); }
+      var r = h[k];
+      if (p.l && r.l.indexOf(p.l) < 0) r.l.push(p.l);
+      r.z[z] = (r.z[z] || 0) + p.o;
+      r.lz[z] = r.lz[z] || [];
+      if (p.l && r.lz[z].indexOf(p.l) < 0) r.lz[z].push(p.l);
+    });
+  });
+  RANDURI.sort(function (a, b) { return cmp(a.s, b.s) || cmp(a.m, b.m); });
+
+  if (MOD === 'sapt') { deseneazaSapt(nz, luna); return; }
+  $('nav').style.display = 'none';
+  $('cutie').className = ''; $('tab').className = '';
+
+  var we = [];
+  var r1 = '<tr class="r1"><th class="c1"></th><th class="c2"></th><th class="c3"></th>';
+  var r2 = '<tr class="r2"><th class="c1">Muncitor</th><th class="c2">Șantier</th><th class="c3">Lucrări</th>';
+  for (var z = 1; z <= nz; z++) {
+    var w = new Date(AN, LU - 1, z).getDay();
+    we[z] = (w === 0 || w === 6);
+    r1 += '<th class="z">' + ZS[w] + '</th>';
+    r2 += '<th class="z zi" data-z="' + z + '">' + z + '</th>';
+  }
+  r1 += '<th class="tt"></th></tr>'; r2 += '<th class="tt">Total</th></tr>';
+
+  var corp = '', tz = {}, tot = 0;
+  RANDURI.forEach(function (r, i) {
+    var rt = 0;
+    corp += '<tr><td class="c1" title="' + esc(r.m) + '">' + esc(r.m) + '</td><td class="c2" title="' + esc(r.s) + '">' + esc(r.s) +
+      '</td><td class="c3" title="' + esc(r.l.join('; ')) + '">' + esc(r.l.join('; ')) + '</td>';
+    for (var z = 1; z <= nz; z++) {
+      var v = r.z[z];
+      var c = 'z' + (we[z] ? ' we' : '');
+      if (v) { rt += v; tz[z] = (tz[z] || 0) + v; corp += '<td class="' + c + ' o" data-r="' + i + '" data-z="' + z + '">' + nr(v) + '</td>'; }
+      else corp += '<td class="' + c + '"></td>';
+    }
+    tot += rt;
+    corp += '<td class="tt">' + nr(rt) + '</td></tr>';
+  });
+  if (RANDURI.length) {
+    corp += '<tr class="tot"><td class="c1">TOTAL</td><td class="c2"></td><td class="c3">om-ore pe zi</td>';
+    for (var z2 = 1; z2 <= nz; z2++) corp += '<td class="z">' + (tz[z2] ? nr(tz[z2]) : '') + '</td>';
+    corp += '<td class="tt">' + nr(tot) + '</td></tr>';
+  }
+  $('tab').innerHTML = '<thead>' + r1 + r2 + '</thead><tbody>' + corp + '</tbody>';
+  $('gol').textContent = 'Nu ai ore suplimentare în luna aleasă.';
+  $('gol').style.display = RANDURI.length ? 'none' : 'block';
+  lista(luna);
+  inaltime();
+}
+
+// ── Afișare pe săptămâni (implicit pe telefon): tabelul încape pe ecran, fără derulare laterală. ──
+var MOD = '', SAPT = -1, SAPT_CHEIE = '';
+try { MOD = localStorage.getItem('pontaj_mod') || ''; } catch (e) {}
+if (MOD !== 'sapt' && MOD !== 'luna') MOD = 'luna';
+
+function saptamani(nz) {
+  var w = [], cur = null;
+  for (var z = 1; z <= nz; z++) {
+    var wd = new Date(AN, LU - 1, z).getDay();
+    if (!cur || wd === 1) { cur = []; w.push(cur); }
+    cur.push(z);
+  }
+  return w;
+}
+
+function deseneazaSapt(nz, luna) {
+  var W = saptamani(nz);
+  var cheie = AN + '-' + LU;
+  if (SAPT_CHEIE !== cheie || SAPT < 0 || SAPT >= W.length) {
+    SAPT_CHEIE = cheie; SAPT = 0;
+    var azi = D.azi;
+    if (+azi.slice(0, 4) === AN && +azi.slice(5, 7) === LU) {
+      var za = +azi.slice(8, 10);
+      W.forEach(function (w, i) { if (w.indexOf(za) >= 0) SAPT = i; });
+    } else {
+      for (var i = 0; i < W.length; i++) {
+        if (RANDURI.some(function (r) { return W[i].some(function (z) { return r.z[z]; }); })) { SAPT = i; break; }
+      }
+    }
+  }
+  var zile = W[SAPT];
+  $('nav').style.display = 'flex';
+  $('navt').textContent = zile[0] + (zile.length > 1 ? '–' + zile[zile.length - 1] : '') + ' ' + LUNI[LU - 1].toLowerCase();
+  $('btInapoi').disabled = SAPT === 0; $('btInainte').disabled = SAPT === W.length - 1;
+  $('btInapoi').style.opacity = SAPT === 0 ? .35 : 1; $('btInainte').style.opacity = SAPT === W.length - 1 ? .35 : 1;
+  $('cutie').className = 'sapt'; $('tab').className = 'sapt';
+  $('cutie').style.maxHeight = 'none';
+
+  var h = '<thead><tr><th class="cm">Muncitor</th>';
+  zile.forEach(function (z) {
+    var wd = new Date(AN, LU - 1, z).getDay();
+    h += '<th class="z zi" data-z="' + z + '">' + ZS[wd] + '<br><u>' + z + '</u></th>';
+  });
+  h += '<th class="tt">Total</th></tr></thead><tbody>';
+  var tz = {}, tot = 0, grup = null, n = 0;
+  RANDURI.forEach(function (r, i) {
+    var are = zile.some(function (z) { return r.z[z]; });
+    if (!are) return;
+    n++;
+    if (r.s !== grup) { grup = r.s; h += '<tr class="grup"><td colspan="' + (zile.length + 2) + '">' + esc(r.s) + '</td></tr>'; }
+    var lz = [];
+    zile.forEach(function (z) { (r.lz[z] || []).forEach(function (l) { if (lz.indexOf(l) < 0) lz.push(l); }); });
+    h += '<tr><td class="cm"><span class="n">' + esc(r.m) + '</span><span class="l">' + esc(lz.join('; ')) + '</span></td>';
+    var rt = 0;
+    zile.forEach(function (z) {
+      var v = r.z[z], we = new Date(AN, LU - 1, z).getDay();
+      var c = 'z' + ((we === 0 || we === 6) ? ' we' : '');
+      if (v) { rt += v; tz[z] = (tz[z] || 0) + v; h += '<td class="' + c + ' o" data-r="' + i + '" data-z="' + z + '">' + nr(v) + '</td>'; }
+      else h += '<td class="' + c + '"></td>';
+    });
+    tot += rt;
+    h += '<td class="tt">' + nr(rt) + '</td></tr>';
+  });
+  if (n) {
+    h += '<tr class="tot"><td class="cm"><span class="n">TOTAL</span></td>';
+    zile.forEach(function (z) { h += '<td class="z">' + (tz[z] ? nr(tz[z]) : '') + '</td>'; });
+    h += '<td class="tt">' + nr(tot) + '</td></tr>';
+  }
+  $('tab').innerHTML = h + '</tbody>';
+  $('gol').textContent = 'Nicio oră suplimentară în săptămâna aceasta.';
+  $('gol').style.display = n ? 'none' : 'block';
+  lista(luna);
+}
+
+function lista(luna) {
+  var p = luna.slice().sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : 0; });
+  var html = '<h2>Pontajele tale – ' + LUNI[LU - 1] + ' ' + AN + ' (' + p.length + ')</h2>';
+  if (!p.length) html += '<div style="color:#5f6368">Nu ai pontaje în luna aleasă.</div>';
+  p.forEach(function (x, i) {
+    var zi = x.d.slice(8, 10) + '.' + x.d.slice(5, 7) + '.' + x.d.slice(0, 4);
+    html += '<div class="pt"><div class="d"><b>' + zi + ' · ' + esc(x.s) + '</b>' + x.m.length + ' oameni × ' + nr(x.o) + ' ore' +
+      (x.l ? ' · ' + esc(x.l) : '') + '</div>' + (x.u ? '<button class="bt cor" data-i="' + i + '">Corectează</button>' : '') + '</div>';
+  });
+  $('lista').innerHTML = html;
+  $('lista').onclick = function (ev) {
+    var b = ev.target.closest('button.cor'); if (!b) return;
+    var x = p[+b.getAttribute('data-i')];
+    deschide(x.u, 'Corectare pontaj ' + x.d.slice(8, 10) + '.' + x.d.slice(5, 7));
+  };
+}
+
+function inaltime() {
+  var c = $('cutie');
+  var top = c.getBoundingClientRect().top + window.scrollY;
+  c.style.maxHeight = Math.max(260, window.innerHeight - (top - window.scrollY) - 8) + 'px';
+}
+
+function alegeOra(x) {
+  var g = (D.ore || []).filter(function (o) { return Number(String(o).replace(',', '.')) === x; });
+  return g.length ? g[0] : nr(x);
+}
+
+function urlNou(iso) {
+  if (!D.baza) return null;
+  var u = D.baza;
+  if (D.E && iso) u += '&entry.' + D.E.d + '=' + iso;
+  if (D.E && sel.s !== 'Toate') u += '&entry.' + D.E.s + '=' + enc(sel.s);
+  return u;
+}
+
+function urlCelula(r, z) {
+  if (!D.baza || !D.E) return null;
+  var E = D.E, iso = AN + '-' + doi(LU) + '-' + doi(z), zi = doi(z) + '.' + doi(LU) + '.' + AN;
+  return D.baza + '&entry.' + E.d + '=' + iso + '&entry.' + E.s + '=' + enc(r.s) + '&entry.' + E.m + '=' + enc(r.m) +
+    '&entry.' + E.o + '=' + enc(alegeOra(r.z[z])) + '&entry.' + E.l + '=' + enc((r.lz[z] || []).join('; ')) +
+    '&entry.' + E.x + '=' + enc(r.m + ' | ' + zi + ' | ' + r.s);
+}
+
+// Formularul se deschide în pagină; după trimitere fereastra se închide și pagina se actualizează singură.
+// Pe telefon formularul se deschide într-o filă nouă (în fereastra din pagină nu se poate completa);
+// când șeful închide fila și revine, pagina se actualizează singură.
+var asteaptaRevenire = false;
+function esteTelefon() {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+}
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && asteaptaRevenire) {
+    asteaptaRevenire = false;
+    incarca('Se actualizează…');
+    setTimeout(function () { incarca('Se actualizează…'); }, 8000);
+  }
+});
+function deschide(url, titlu) {
+  if (!url) { stare('Formularul nu e disponibil. Apasă Actualizare.'); return; }
+  if (esteTelefon()) {
+    asteaptaRevenire = true;
+    window.open(url, '_blank');
+    stare('Formularul s-a deschis într-o filă nouă. După „Trimite”, închide fila: pagina se actualizează singură.');
+    return;
+  }
+  var fr = $('fr'), n = 0, t0 = 0;
+  $('fert').textContent = titlu;
+  $('ferlink').href = url;
+  fr.onload = function () {
+    n++;
+    if (n === 1) { t0 = Date.now(); return; }
+    if (Date.now() - t0 < 800) return;
+    inchide(true);
+  };
+  fr.src = url + (url.indexOf('?') < 0 ? '?' : '&') + 'embedded=true';
+  $('fer').style.display = 'flex';
+}
+
+function inchide(trimis) {
+  var fr = $('fr');
+  fr.onload = null; fr.src = 'about:blank';
+  $('fer').style.display = 'none';
+  if (trimis) {
+    stare('Pontaj trimis. Se actualizează…');
+    setTimeout(function () { incarca('Se actualizează…'); }, 4000);
+    setTimeout(function () { incarca('Se actualizează…'); }, 12000);
+  }
+}
+
+$('btAct').onclick = function () { incarca('Se actualizează…'); };
+// Mărirea tabelului (în locul zoom-ului cu degetele), ținută minte pe telefon.
+var K = 1;
+try { K = +localStorage.getItem('pontaj_zoom') || 1; } catch (e) {}
+function aplicaZoom() { $('tab').style.setProperty('--k', K); try { localStorage.setItem('pontaj_zoom', K); } catch (e) {} }
+$('btMic').onclick = function () { K = Math.max(0.7, Math.round((K - 0.15) * 100) / 100); aplicaZoom(); };
+$('btMare').onclick = function () { K = Math.min(2, Math.round((K + 0.15) * 100) / 100); aplicaZoom(); };
+aplicaZoom();
+// Zoom cu două degete pe tabel: mărește tabelul (nu toată pagina), așa că Muncitor și Șantier rămân fixe.
+var pinch = null;
+function dist(t) { var dx = t[0].clientX - t[1].clientX, dy = t[0].clientY - t[1].clientY; return Math.sqrt(dx * dx + dy * dy); }
+$('cutie').addEventListener('touchstart', function (ev) {
+  if (ev.touches.length === 2) { pinch = { d: dist(ev.touches), k: K }; ev.preventDefault(); }
+}, { passive: false });
+$('cutie').addEventListener('touchmove', function (ev) {
+  if (!pinch || ev.touches.length !== 2) return;
+  ev.preventDefault();
+  K = Math.min(2, Math.max(0.7, Math.round(pinch.k * dist(ev.touches) / pinch.d * 100) / 100));
+  $('tab').style.setProperty('--k', K);
+}, { passive: false });
+$('cutie').addEventListener('touchend', function (ev) {
+  if (pinch && ev.touches.length < 2) { pinch = null; aplicaZoom(); }
+});
+$('btNou').onclick = function () { deschide(urlNou(null), 'Pontaj nou'); };
+$('btInchide').onclick = function () { inchide(false); };
+$('fAn').onchange = schimbaFiltre; $('fLuna').onchange = schimbaFiltre; $('fS').onchange = schimbaFiltre;
+$('fMod').value = MOD;
+$('fMod').onchange = function () { MOD = $('fMod').value; try { localStorage.setItem('pontaj_mod', MOD); } catch (e) {} deseneaza(); };
+$('btInapoi').onclick = function () { if (SAPT > 0) { SAPT--; deseneaza(); } };
+$('btInainte').onclick = function () { SAPT++; deseneaza(); };
+$('tab').onclick = function (ev) {
+  var td = ev.target.closest('td.o');
+  if (td) {
+    var r = RANDURI[+td.getAttribute('data-r')], z = +td.getAttribute('data-z');
+    deschide(urlCelula(r, z), r.m + ' – ' + doi(z) + '.' + doi(LU));
+    return;
+  }
+  var th = ev.target.closest('th.zi');
+  if (th) { var z2 = +th.getAttribute('data-z'); deschide(urlNou(AN + '-' + doi(LU) + '-' + doi(z2)), 'Pontaj nou – ' + doi(z2) + '.' + doi(LU)); }
+};
+// Pe telefon Google desenează pagina mai lată decât ecranul; o potrivim pe lățimea reală a ecranului,
+// altfel capătul tabelului (ultimele zile) rămâne în afara ecranului.
+function potrivesteEcran() {
+  $('ecran').textContent = '· ecran ' + window.innerWidth + ' px';
+  if (MOD !== 'sapt') inaltime();
+}
+window.addEventListener('resize', potrivesteEcran);
+window.addEventListener('orientationchange', function () { setTimeout(potrivesteEcran, 300); });
+potrivesteEcran();
+incarca();
+</script>
+</body></html>
