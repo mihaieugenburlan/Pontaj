@@ -67,6 +67,13 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 #fer .bara a{color:#fff;font-size:12px}
 #fr{flex:1;border:0;width:100%}
 #ver{padding:10px;font-size:11px;color:#9aa0a6}
+/* Ecranul cu PIN (16.12.2026): acoperă toată pagina până când PIN-ul e corect. */
+#ecranPin{position:fixed;top:0;left:0;right:0;bottom:0;background:#eef3f8;z-index:30;display:flex;align-items:center;justify-content:center}
+#ecranPin .cp{background:#fff;border-radius:12px;padding:20px;width:90%;max-width:320px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 12px rgba(0,0,0,.15)}
+#ecranPin b{color:#1f4e78;font-size:17px}
+#pinIn{font-size:24px;padding:10px;border:1px solid #9aa0a6;border-radius:8px;text-align:center;letter-spacing:6px;width:100%}
+#pinMsg{min-height:18px;font-size:13px;color:#b3261e}
+#ecranPin .bt{width:100%;font-size:16px;padding:10px}
 /* Vedere detaliată (16.12.2026): câte un rând pe muncitor și lucrare; muncitorii alternează culoarea. */
 #tab tr.g1 td{background:#e3eefa}
 #tab tr.g1 td.we{background:#d3dfec}
@@ -81,6 +88,7 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 .pt .bt.sterg{padding:7px 10px;font-size:13px;margin-left:6px}
 </style></head>
 <body>
+<div id="ecranPin"><div class="cp"><b>Ore suplimentare</b><div>Introdu PIN-ul primit de la birou:</div><input id="pinIn" type="password" inputmode="numeric" autocomplete="new-password" maxlength="8"><div id="pinMsg"></div><button class="bt cor" id="pinOk">Intră</button></div></div>
 <div id="sus"><h1 id="titlu">Ore suplimentare</h1>
 <div class="butoane"><button class="bt nou" id="btNou">➕ Pontaj nou</button><button class="bt act" id="btAct">🔄 Actualizare</button></div></div>
 <div id="filtre">
@@ -100,7 +108,7 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 <iframe id="fr"></iframe></div>
 <script>
 // Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
-var PAGINA_VER = '2026-12-16.3';
+var PAGINA_VER = '2026-12-16.4';
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
 var API = 'https://script.google.com/macros/s/' + APP + '/exec';
@@ -123,17 +131,39 @@ function cmp(a, b) { return String(a).localeCompare(String(b), 'ro', { numeric: 
 function incarca(msg) {
   stare(msg || 'Se încarcă…');
   if (!TOKEN || !APP) { stare('Link incomplet. Cere linkul din nou.'); return; }
-  fetch(API + '?api=1&t=' + encodeURIComponent(TOKEN) + '&_=' + Date.now())
+  fetch(API + '?api=1&t=' + encodeURIComponent(TOKEN) + '&pin=' + encodeURIComponent(PIN) + '&_=' + Date.now())
     .then(function (r) { return r.json(); })
     .then(function (d) {
-      if (d.eroare) { stare('Eroare: ' + d.eroare); return; }
+      if (d.eroare) { if (d.pin) { arataPin(d.eroare); return; } stare('Eroare: ' + d.eroare); return; }
+      ascundePin();
       D = d;
       $('titlu').textContent = 'Ore suplimentare – ' + d.sef;
       document.title = 'Ore suplimentare – ' + d.sef;
       $('versiune').textContent = 'Versiune pagină ' + PAGINA_VER + ' · script ' + (d.ver || '?');
       filtre(); deseneaza(); stare('Actualizat la ' + ora());
     })
-    .catch(function (er) { stare('Nu se pot încărca datele (' + er.message + '). Verifică internetul și apasă Actualizare.'); });
+    .catch(function (er) {
+      if ($('ecranPin').style.display !== 'none') { $('pinMsg').textContent = 'Nu se poate verifica PIN-ul. Verifică internetul și încearcă din nou.'; $('pinOk').disabled = false; return; }
+      stare('Nu se pot încărca datele (' + er.message + '). Verifică internetul și apasă Actualizare.');
+    });
+}
+
+// PIN-ul se cere la fiecare deschidere a paginii și nu se ține minte (16.12.2026).
+var PIN = '';
+function arataPin(msg) {
+  D = null; PIN = '';
+  $('tab').innerHTML = ''; $('lista').innerHTML = ''; stare('');
+  $('ecranPin').style.display = 'flex';
+  $('pinMsg').textContent = msg || '';
+  $('pinIn').value = ''; $('pinOk').disabled = false;
+  setTimeout(function () { try { $('pinIn').focus(); } catch (e) {} }, 50);
+}
+function ascundePin() { $('ecranPin').style.display = 'none'; $('pinIn').value = ''; }
+function trimitePin() {
+  var x = $('pinIn').value.trim();
+  if (!x) { $('pinMsg').textContent = 'Scrie PIN-ul.'; return; }
+  PIN = x; $('pinMsg').textContent = 'Se verifică…'; $('pinOk').disabled = true;
+  incarca();
 }
 
 function filtre() {
@@ -355,9 +385,10 @@ function sterge(ids, m, msg) {
   if (!ids || !ids.length) { stare('Ștergerea nu e disponibilă încă (aplicația trebuie actualizată). Apasă Actualizare.'); return; }
   if (!window.confirm(msg + '\n\nSigur ștergi?')) return;
   stare('Se șterge…');
-  fetch(API + '?sterge=1&t=' + enc(TOKEN) + '&id=' + enc(ids.join(',')) + (m ? '&m=' + enc(m) : '') + '&_=' + Date.now())
+  fetch(API + '?sterge=1&t=' + enc(TOKEN) + '&pin=' + enc(PIN) + '&id=' + enc(ids.join(',')) + (m ? '&m=' + enc(m) : '') + '&_=' + Date.now())
     .then(function (r) { return r.json(); })
     .then(function (d) {
+      if (d.eroare && d.pin) { arataPin(d.eroare); return; }
       if (d.eroare) { stare('Eroare la ștergere: ' + d.eroare); return; }
       if (!d.ok) { stare('Ștergerea nu e disponibilă încă (aplicația trebuie actualizată).'); return; }
       incarca(d.sterse ? 'Șters. Se actualizează…' : 'Nimic de șters (poate a fost deja șters). Se actualizează…');
@@ -478,6 +509,8 @@ if (esteTelefon()) $('cutie').classList.add('tel');
 window.addEventListener('resize', potrivesteEcran);
 window.addEventListener('orientationchange', function () { setTimeout(potrivesteEcran, 300); });
 potrivesteEcran();
-incarca();
+$('pinOk').onclick = trimitePin;
+$('pinIn').addEventListener('keydown', function (ev) { if (ev.key === 'Enter') trimitePin(); });
+arataPin('');
 </script>
 </body></html>
