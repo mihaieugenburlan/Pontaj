@@ -32,7 +32,7 @@ th.zi{text-decoration:underline;cursor:pointer}
 #tab td.c2{font-size:calc(12px*var(--k))}
 thead th.c1,thead th.c2{z-index:4}
 thead th.c3{color:#fff}
-.c3{min-width:calc(110px*var(--k));max-width:calc(170px*var(--k));text-align:left;overflow:hidden;text-overflow:ellipsis;color:#444}
+.c3{min-width:calc(160px*var(--k));max-width:calc(320px*var(--k));text-align:left;white-space:normal!important;line-height:1.25;padding:3px 4px!important;color:#444}
 #tab td.c3{font-size:calc(12px*var(--k))}
 td.z,th.z{min-width:calc(30px*var(--k));width:calc(30px*var(--k))}
 td.we{background:#eeeeee}
@@ -70,12 +70,11 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 </style></head>
 <body>
 <div id="sus"><h1 id="titlu">Ore suplimentare</h1>
-<div class="butoane"><button class="bt nou" id="btNou">➕ Pontaj nou</button><button class="bt act" id="btAct">🔄 Actualizare</button><button class="bt zoom" id="btMic">A−</button><button class="bt zoom" id="btMare">A+</button></div></div>
+<div class="butoane"><button class="bt nou" id="btNou">➕ Pontaj nou</button><button class="bt act" id="btAct">🔄 Actualizare</button></div></div>
 <div id="filtre">
 <label>An <select id="fAn"></select></label>
 <label>Luna <select id="fLuna"></select></label>
 <label>Șantier <select id="fS"></select></label>
-<label>Afișare <select id="fMod"><option value="sapt">Săptămână</option><option value="luna">Lună</option></select></label>
 </div>
 <div id="stare">Se încarcă…</div>
 <div id="nav"><button class="bt sag" id="btInapoi">◀</button><b id="navt"></b><button class="bt sag" id="btInainte">▶</button></div>
@@ -87,7 +86,7 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 <iframe id="fr"></iframe></div>
 <script>
 // Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
-var PAGINA_VER = '2026-12-15.9';
+var PAGINA_VER = '2026-12-16.1';
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
 var API = 'https://script.google.com/macros/s/' + APP + '/exec';
@@ -141,6 +140,9 @@ function schimbaFiltre() {
   deseneaza();
 }
 
+// „Ore Noiembrie” etc. nu e o lucrare: nu apare în coloana Lucrări (16.12.2026).
+function eLunaOre(t) { return /^ore\s+(ianuarie|februarie|martie|aprilie|mai|iunie|iulie|august|septembrie|octombrie|noiembrie|decembrie)(\s+\d{4})?$/i.test(String(t).trim()); }
+
 function deseneaza() {
   AN = +sel.an; LU = +sel.luna;
   var nz = new Date(AN, LU, 0).getDate();
@@ -154,7 +156,7 @@ function deseneaza() {
       var k = p.s + '|' + m;
       if (!h[k]) { h[k] = { s: p.s, m: m, l: [], z: {}, lz: {} }; RANDURI.push(h[k]); }
       var r = h[k];
-      if (p.l && r.l.indexOf(p.l) < 0) r.l.push(p.l);
+      if (p.l && !eLunaOre(p.l) && r.l.indexOf(p.l) < 0) r.l.push(p.l);
       r.z[z] = (r.z[z] || 0) + p.o;
       r.lz[z] = r.lz[z] || [];
       if (p.l && r.lz[z].indexOf(p.l) < 0) r.lz[z].push(p.l);
@@ -181,7 +183,7 @@ function deseneaza() {
   RANDURI.forEach(function (r, i) {
     var rt = 0;
     corp += '<tr><td class="c1" title="' + esc(r.m) + '">' + esc(r.m) + '</td><td class="c2" title="' + esc(r.s) + '">' + esc(r.s) +
-      '</td><td class="c3" title="' + esc(r.l.join('; ')) + '">' + esc(r.l.join('; ')) + '</td>';
+      '</td><td class="c3">' + esc(r.l.join('; ')) + '</td>';
     for (var z = 1; z <= nz; z++) {
       var v = r.z[z];
       var c = 'z' + (we[z] ? ' we' : '');
@@ -205,8 +207,7 @@ function deseneaza() {
 
 // ── Afișare pe săptămâni (implicit pe telefon): tabelul încape pe ecran, fără derulare laterală. ──
 var MOD = '', SAPT = -1, SAPT_CHEIE = '';
-try { MOD = localStorage.getItem('pontaj_mod') || ''; } catch (e) {}
-if (MOD !== 'sapt' && MOD !== 'luna') MOD = 'luna';
+MOD = 'luna'; // alegerea Săptămână / Lună a fost scoasă (16.12.2026): mereu pe lună
 
 function saptamani(nz) {
   var w = [], cur = null;
@@ -370,10 +371,8 @@ function inchide(trimis) {
 $('btAct').onclick = function () { incarca('Se actualizează…'); };
 // Mărirea tabelului (în locul zoom-ului cu degetele), ținută minte pe telefon.
 var K = 1;
-try { K = +localStorage.getItem('pontaj_zoom') || 1; } catch (e) {}
-function aplicaZoom() { $('tab').style.setProperty('--k', K); try { localStorage.setItem('pontaj_zoom', K); } catch (e) {} }
-$('btMic').onclick = function () { K = Math.max(0.7, Math.round((K - 0.15) * 100) / 100); aplicaZoom(); };
-$('btMare').onclick = function () { K = Math.min(2, Math.round((K + 0.15) * 100) / 100); aplicaZoom(); };
+try { localStorage.removeItem('pontaj_zoom'); } catch (e) {} // butoanele A− / A+ au fost scoase (16.12.2026)
+function aplicaZoom() { $('tab').style.setProperty('--k', K); }
 aplicaZoom();
 // Zoom cu două degete pe tabel: mărește tabelul (nu toată pagina), așa că Muncitor și Șantier rămân fixe.
 var pinch = null;
@@ -393,8 +392,6 @@ $('cutie').addEventListener('touchend', function (ev) {
 $('btNou').onclick = function () { deschide(urlNou(null), 'Pontaj nou'); };
 $('btInchide').onclick = function () { inchide(false); };
 $('fAn').onchange = schimbaFiltre; $('fLuna').onchange = schimbaFiltre; $('fS').onchange = schimbaFiltre;
-$('fMod').value = MOD;
-$('fMod').onchange = function () { MOD = $('fMod').value; try { localStorage.setItem('pontaj_mod', MOD); } catch (e) {} deseneaza(); };
 $('btInapoi').onclick = function () { if (SAPT > 0) { SAPT--; deseneaza(); } };
 $('btInainte').onclick = function () { SAPT++; deseneaza(); };
 $('tab').onclick = function (ev) {
