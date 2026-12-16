@@ -67,6 +67,18 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 #fer .bara a{color:#fff;font-size:12px}
 #fr{flex:1;border:0;width:100%}
 #ver{padding:10px;font-size:11px;color:#9aa0a6}
+/* Vedere detaliată (16.12.2026): câte un rând pe muncitor și lucrare; muncitorii alternează culoarea. */
+#tab tr.g1 td{background:#e3eefa}
+#tab tr.g1 td.we{background:#d3dfec}
+#tab tr.prim td{border-top:2px solid #8a8f96}
+#tab tr.g0 td.c1,#tab tr.g1 td.c1{font-weight:bold}
+#meniu{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.35);display:none;align-items:center;justify-content:center;z-index:15}
+#meniu .cm2{background:#fff;border-radius:10px;padding:14px;width:90%;max-width:360px;display:flex;flex-direction:column;gap:8px}
+#meniu .cm2 b{color:#1f4e78;font-size:15px}
+#meniu .cm2 .bt{width:100%}
+#md{font-size:13px;color:#444;margin-bottom:4px}
+.bt.sterg{background:#b3261e;color:#fff}
+.pt .bt.sterg{padding:7px 10px;font-size:13px;margin-left:6px}
 </style></head>
 <body>
 <div id="sus"><h1 id="titlu">Ore suplimentare</h1>
@@ -75,18 +87,20 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 <label>An <select id="fAn"></select></label>
 <label>Luna <select id="fLuna"></select></label>
 <label>Șantier <select id="fS"></select></label>
+<label>Vedere <select id="fVed"><option value="cons">Consolidat</option><option value="det">Detaliat (pe lucrări)</option></select></label>
 </div>
 <div id="stare">Se încarcă…</div>
 <div id="nav"><button class="bt sag" id="btInapoi">◀</button><b id="navt"></b><button class="bt sag" id="btInainte">▶</button></div>
 <div id="cutie"><table id="tab"></table><div id="gol" style="display:none">Nu ai ore suplimentare în luna aleasă.</div></div>
 <div id="lista"></div>
 <div id="ver"><span id="versiune"></span> <span id="ecran"></span></div>
+<div id="meniu"><div class="cm2"><b id="mt"></b><div id="md"></div><button class="bt cor" id="mMod">✏ Modifică orele</button><button class="bt sterg" id="mSterg">🗑 Șterge lucrarea (doar pentru acest om, în ziua asta)</button><button class="bt act" id="mRen">Renunță</button></div></div>
 <div id="fer"><div class="bara"><span id="fert">Pontaj</span>
 <span><a id="ferlink" href="#" target="_blank">deschide separat</a> &nbsp; <button class="bt act" id="btInchide">✕ Închide</button></span></div>
 <iframe id="fr"></iframe></div>
 <script>
 // Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
-var PAGINA_VER = '2026-12-16.1';
+var PAGINA_VER = '2026-12-16.2';
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
 var API = 'https://script.google.com/macros/s/' + APP + '/exec';
@@ -95,6 +109,8 @@ var LUNI = ['Ianuarie','Februarie','Martie','Aprilie','Mai','Iunie','Iulie','Aug
 var ZS = ['D','L','Ma','Mi','J','V','S'];
 var sel = null;
 try { sel = JSON.parse(localStorage.getItem('pontaj_filtre_' + TOKEN) || 'null'); } catch (e) {}
+var VED = 'cons'; // cons = un rând pe muncitor; det = un rând pe muncitor și lucrare (16.12.2026)
+try { if (localStorage.getItem('pontaj_vedere') === 'det') VED = 'det'; } catch (e) {}
 function $(id) { return document.getElementById(id); }
 function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
 function enc(s) { return encodeURIComponent(s); }
@@ -153,16 +169,18 @@ function deseneaza() {
   luna.forEach(function (p) {
     var z = +p.d.slice(8, 10);
     p.m.forEach(function (m) {
-      var k = p.s + '|' + m;
-      if (!h[k]) { h[k] = { s: p.s, m: m, l: [], z: {}, lz: {} }; RANDURI.push(h[k]); }
+      var k = p.s + '|' + m + (VED === 'det' ? '|' + p.l : '');
+      if (!h[k]) { h[k] = { s: p.s, m: m, lu: p.l, l: [], z: {}, lz: {}, iz: {} }; RANDURI.push(h[k]); }
       var r = h[k];
+      r.iz[z] = r.iz[z] || [];
+      if (p.i && r.iz[z].indexOf(p.i) < 0) r.iz[z].push(p.i);
       if (p.l && !eLunaOre(p.l) && r.l.indexOf(p.l) < 0) r.l.push(p.l);
       r.z[z] = (r.z[z] || 0) + p.o;
       r.lz[z] = r.lz[z] || [];
       if (p.l && r.lz[z].indexOf(p.l) < 0) r.lz[z].push(p.l);
     });
   });
-  RANDURI.sort(function (a, b) { return cmp(a.s, b.s) || cmp(a.m, b.m); });
+  RANDURI.sort(function (a, b) { return cmp(a.s, b.s) || cmp(a.m, b.m) || (VED === 'det' ? cmp(a.lu, b.lu) : 0); });
 
   if (MOD === 'sapt') { deseneazaSapt(nz, luna); return; }
   $('nav').style.display = 'none';
@@ -179,11 +197,12 @@ function deseneaza() {
   }
   r1 += '<th class="tt"></th></tr>'; r2 += '<th class="tt">Total</th></tr>';
 
-  var corp = '', tz = {}, tot = 0;
+  var corp = '', tz = {}, tot = 0, gm = null, gi = 1;
   RANDURI.forEach(function (r, i) {
-    var rt = 0;
-    corp += '<tr><td class="c1" title="' + esc(r.m) + '">' + esc(r.m) + '</td><td class="c2" title="' + esc(r.s) + '">' + esc(r.s) +
-      '</td><td class="c3">' + esc(r.l.join('; ')) + '</td>';
+    var rt = 0, cls = '';
+    if (VED === 'det') { var cheie = r.s + '|' + r.m; if (cheie !== gm) { gm = cheie; gi = 1 - gi; cls = ' prim'; } cls = 'g' + gi + cls; }
+    corp += '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td class="c1" title="' + esc(r.m) + '">' + esc(r.m) + '</td><td class="c2" title="' + esc(r.s) + '">' + esc(r.s) +
+      '</td><td class="c3">' + esc(VED === 'det' ? (eLunaOre(r.lu) ? '' : r.lu) : r.l.join('; ')) + '</td>';
     for (var z = 1; z <= nz; z++) {
       var v = r.z[z];
       var c = 'z' + (we[z] ? ' we' : '');
@@ -285,10 +304,17 @@ function lista(luna) {
   p.forEach(function (x, i) {
     var zi = x.d.slice(8, 10) + '.' + x.d.slice(5, 7) + '.' + x.d.slice(0, 4);
     html += '<div class="pt"><div class="d"><b>' + zi + ' · ' + esc(x.s) + '</b>' + x.m.length + ' oameni × ' + nr(x.o) + ' ore' +
-      (x.l ? ' · ' + esc(x.l) : '') + '</div>' + (x.u ? '<button class="bt cor" data-i="' + i + '">Corectează</button>' : '') + '</div>';
+      (x.l ? ' · ' + esc(x.l) : '') + '</div><div style="white-space:nowrap">' + (x.u ? '<button class="bt cor" data-i="' + i + '">Corectează</button>' : '') +
+      (x.i ? '<button class="bt sterg" data-s="' + i + '">Șterge</button>' : '') + '</div></div>';
   });
   $('lista').innerHTML = html;
   $('lista').onclick = function (ev) {
+    var bs = ev.target.closest('button.sterg');
+    if (bs) {
+      var y = p[+bs.getAttribute('data-s')];
+      sterge([y.i], '', 'Se șterge tot pontajul din ' + y.d.slice(8, 10) + '.' + y.d.slice(5, 7) + ' (' + y.s + '): ' + y.m.length + ' oameni × ' + nr(y.o) + ' ore' + (y.l ? ', „' + y.l + '”' : '') + '.');
+      return;
+    }
     var b = ev.target.closest('button.cor'); if (!b) return;
     var x = p[+b.getAttribute('data-i')];
     deschide(x.u, 'Corectare pontaj ' + x.d.slice(8, 10) + '.' + x.d.slice(5, 7));
@@ -319,8 +345,33 @@ function urlCelula(r, z) {
   var E = D.E, iso = AN + '-' + doi(LU) + '-' + doi(z), zi = doi(z) + '.' + doi(LU) + '.' + AN;
   return D.baza + '&entry.' + E.d + '=' + iso + '&entry.' + E.s + '=' + enc(r.s) + '&entry.' + E.m + '=' + enc(r.m) +
     '&entry.' + E.o + '=' + enc(alegeOra(r.z[z])) + '&entry.' + E.l + '=' + enc((r.lz[z] || []).join('; ')) +
-    '&entry.' + E.x + '=' + enc(r.m + ' | ' + zi + ' | ' + r.s);
+    '&entry.' + E.x + '=' + enc(r.m + ' | ' + zi + ' | ' + r.s + (VED === 'det' ? ' | ' + (r.lu || '(necompletat)') : ''));
 }
+
+// Ștergere din pagină (16.12.2026): ids = pontajele; m = muncitorul (gol = tot pontajul).
+function sterge(ids, m, msg) {
+  if (!ids || !ids.length) { stare('Ștergerea nu e disponibilă încă (aplicația trebuie actualizată). Apasă Actualizare.'); return; }
+  if (!window.confirm(msg + '\n\nSigur ștergi?')) return;
+  stare('Se șterge…');
+  fetch(API + '?sterge=1&t=' + enc(TOKEN) + '&id=' + enc(ids.join(',')) + (m ? '&m=' + enc(m) : '') + '&_=' + Date.now())
+    .then(function (r) { return r.json(); })
+    .then(function (d) {
+      if (d.eroare) { stare('Eroare la ștergere: ' + d.eroare); return; }
+      if (!d.ok) { stare('Ștergerea nu e disponibilă încă (aplicația trebuie actualizată).'); return; }
+      incarca(d.sterse ? 'Șters. Se actualizează…' : 'Nimic de șters (poate a fost deja șters). Se actualizează…');
+    })
+    .catch(function (er) { stare('Nu s-a putut șterge (' + er.message + ').'); });
+}
+
+var CEL = null;
+function meniuCelula(r, z) {
+  CEL = { r: r, z: z };
+  $('mt').textContent = r.m + ' – ' + doi(z) + '.' + doi(LU) + '.' + AN;
+  $('md').textContent = (r.lu || '(fără lucrare)') + ' · ' + nr(r.z[z]) + ' ore · ' + r.s;
+  $('mSterg').style.display = (r.iz[z] && r.iz[z].length) ? '' : 'none';
+  $('meniu').style.display = 'flex';
+}
+function inchideMeniu() { $('meniu').style.display = 'none'; }
 
 // Formularul se deschide în pagină; după trimitere fereastra se închide și pagina se actualizează singură.
 // Pe telefon formularul se deschide într-o filă nouă (în fereastra din pagină nu se poate completa);
@@ -390,6 +441,15 @@ $('cutie').addEventListener('touchend', function (ev) {
   if (pinch && ev.touches.length < 2) { pinch = null; aplicaZoom(); }
 });
 $('btNou').onclick = function () { deschide(urlNou(null), 'Pontaj nou'); };
+$('fVed').value = VED;
+$('fVed').onchange = function () { VED = $('fVed').value; try { localStorage.setItem('pontaj_vedere', VED); } catch (e) {} if (D) deseneaza(); };
+$('mRen').onclick = inchideMeniu;
+$('meniu').onclick = function (ev) { if (ev.target === $('meniu')) inchideMeniu(); };
+$('mMod').onclick = function () { var c = CEL; inchideMeniu(); if (c) deschide(urlCelula(c.r, c.z), c.r.m + ' – ' + doi(c.z) + '.' + doi(LU)); };
+$('mSterg').onclick = function () {
+  var c = CEL; inchideMeniu(); if (!c) return;
+  sterge(c.r.iz[c.z], c.r.m, 'Se șterg ' + nr(c.r.z[c.z]) + ' ore ale lui ' + c.r.m + ' din ' + doi(c.z) + '.' + doi(LU) + ', lucrarea „' + (c.r.lu || '(fără lucrare)') + '”. Ceilalți oameni și celelalte lucrări rămân.');
+};
 $('btInchide').onclick = function () { inchide(false); };
 $('fAn').onchange = schimbaFiltre; $('fLuna').onchange = schimbaFiltre; $('fS').onchange = schimbaFiltre;
 $('btInapoi').onclick = function () { if (SAPT > 0) { SAPT--; deseneaza(); } };
@@ -398,6 +458,7 @@ $('tab').onclick = function (ev) {
   var td = ev.target.closest('td.o');
   if (td) {
     var r = RANDURI[+td.getAttribute('data-r')], z = +td.getAttribute('data-z');
+    if (VED === 'det') { meniuCelula(r, z); return; }
     deschide(urlCelula(r, z), r.m + ' – ' + doi(z) + '.' + doi(LU));
     return;
   }
