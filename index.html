@@ -100,7 +100,7 @@ td.tt,th.tt{min-width:calc(46px*var(--k));font-weight:bold}
 <iframe id="fr"></iframe></div>
 <script>
 // Pagina de pe GitHub: datele vin din aplicația web Apps Script (s = ID-ul aplicației, t = codul șefului).
-var PAGINA_VER = '2026-12-16.2';
+var PAGINA_VER = '2026-12-16.3';
 var Q = new URLSearchParams(location.search);
 var TOKEN = Q.get('t') || '', APP = Q.get('s') || '';
 var API = 'https://script.google.com/macros/s/' + APP + '/exec';
@@ -180,7 +180,9 @@ function deseneaza() {
       if (p.l && r.lz[z].indexOf(p.l) < 0) r.lz[z].push(p.l);
     });
   });
-  RANDURI.sort(function (a, b) { return cmp(a.s, b.s) || cmp(a.m, b.m) || (VED === 'det' ? cmp(a.lu, b.lu) : 0); });
+  // În vederea detaliată lucrările unui om sunt în ordinea zilelor (prima zi cu ore), ca lucrările din aceeași zi să fie una sub alta.
+  var primaZi = function (r) { var k = Object.keys(r.z).map(Number); return k.length ? Math.min.apply(null, k) : 99; };
+  RANDURI.sort(function (a, b) { return cmp(a.s, b.s) || cmp(a.m, b.m) || (VED === 'det' ? (primaZi(a) - primaZi(b)) || cmp(a.lu, b.lu) : 0); });
 
   if (MOD === 'sapt') { deseneazaSapt(nz, luna); return; }
   $('nav').style.display = 'none';
